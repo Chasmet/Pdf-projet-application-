@@ -5,6 +5,17 @@
   const box = document.createElement('details');
   const title = document.createElement('summary');
   const status = document.createElement('p');
+  const version = document.createElement('p');
+  const showVersion = () => {
+    const controller = navigator.serviceWorker.controller;
+    if (!controller) return;
+    const channel = new MessageChannel();
+    channel.port1.onmessage = ({data}) => {
+      version.textContent = 'Version installée · ' + data;
+      channel.port1.close();
+    };
+    controller.postMessage({type:'PDF_PRO_VERSION'}, [channel.port2]);
+  };
   const autoLabel = document.createElement('label');
   const automatic = document.createElement('input');
   const checkButton = document.createElement('button');
@@ -25,7 +36,7 @@
   checkButton.disabled = true;
   status.textContent = 'Initialisation des mises à jour…';
   box.style.cssText = 'padding:1rem;margin:1rem auto;max-width:38rem;color:inherit';
-  box.append(title, status, autoLabel, checkButton, applyButton);
+  box.append(title, version, status, autoLabel, checkButton, applyButton);
   // Integrate with a dedicated mount if present; never move app or editor controls.
   (document.querySelector('#pdfProSettings') || document.body).append(box);
 
@@ -41,6 +52,7 @@
   };
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     hadController = true;
+    showVersion();
     if (changeRequested) {
       changeRequested = false;
       window.location.reload();
@@ -93,6 +105,7 @@
   navigator.serviceWorker.register('./pdf-pro-sw.js', {updateViaCache: 'none'})
     .then(result => {
       registration = result;
+      showVersion();
       checkButton.disabled = false;
       registration.addEventListener('updatefound', () => observeInstall(registration.installing));
       observeInstall(registration.installing);

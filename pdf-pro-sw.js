@@ -1,10 +1,10 @@
 /* Bump VERSION whenever publishing a new PDF Pro app shell on GitHub Pages. */
-const VERSION = '2026-12-14.1';
+const VERSION = '2026-12-14.2';
 const ROOT = new URL('./', self.location);
 const PREFIX = 'pdf-pro-shell:' + ROOT.href + ':';
 const CACHE = PREFIX + VERSION;
 const HOME = new URL('index.html', ROOT).href;
-const SHELL = ['index.html', 'app.webmanifest', 'icon.svg', 'pdf-pro-update.js', 'pdf-editor.mjs', 'pdf-editor.css'];
+const SHELL = ['index.html', 'app.webmanifest', 'icon.svg', 'pdf-pro-update.js', 'pdf-editor.mjs', 'pdf-stage.mjs', 'pdf-pad.mjs', 'pdf-editor.css'];
 const SHELL_URLS = new Set(SHELL.map(file => new URL(file, ROOT).href));
 
 self.addEventListener('install', event => {
@@ -23,6 +23,7 @@ self.addEventListener('activate', event => {
 });
 
 self.addEventListener('message', event => {
+  if (event.data?.type === 'PDF_PRO_VERSION') event.ports[0]?.postMessage(VERSION);
   if (event.data?.type === 'PDF_PRO_APPLY_UPDATE') event.waitUntil(self.skipWaiting());
 });
 

@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content" />
   <title>PDF Pro</title>
   <meta name="theme-color" content="#020617" />
   <link rel="manifest" href="./app.webmanifest" />
@@ -21,63 +21,100 @@
   <header>
     <img src="./icon.svg" alt="Icône PDF Pro" />
     <h1>PDF Pro</h1>
-    <p>Créer, fusionner, modifier et signer des PDF</p>
+
     <div id="pdfProSettings"></div>
   </header>
 
   <main>
     <section class="card" id="pdfEditor">
-      <h2>Modifier ou signer un PDF</h2>
-      <p class="mini">Ajoute du texte, une date, une coche ou une signature manuscrite. L’original reste intact.</p>
-      <label for="editFile">Choisir un fichier PDF</label>
-      <input id="editFile" type="file" accept=".pdf,application/pdf" />
-      <div id="editWorkspace" hidden>
-        <p id="editSelected" class="mini item-title"></p>
-        <div class="edit-row" role="group" aria-label="Outils">
-          <button type="button" data-edit-tool="text" aria-pressed="true">Texte</button>
-          <button type="button" data-edit-tool="date" aria-pressed="false">Date</button>
-          <button type="button" data-edit-tool="check" aria-pressed="false">Coche</button>
-          <button type="button" data-edit-tool="signature" aria-pressed="false">Signature</button>
+      <h2>Modifier et signer</h2>
+      <p>Remplis un formulaire ou signe au doigt. L’original reste intact.</p>
+      <button id="editOpen" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16q0 2 2 2h12q2 0 2-2V8zM14 2v6h6M8 13h8m-8 4h5"/></svg> Ouvrir un PDF</button>
+      <input id="editFile" hidden type="file" accept=".pdf,application/pdf" />
+      <div id="editHomeStatus" role="status"></div>
+      <div id="editWorkspace" hidden role="region" aria-label="Éditeur PDF">
+        <div class="edit-bar edit-header">
+          <button id="editClose" aria-label="Fermer le document"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M19 12H5m7-7-7 7 7 7"/></svg></button>
+          <strong id="editSelected"></strong>
+          <button id="editUndo" aria-label="Annuler"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5 4 10l5 5M4 10h10a5 5 0 0 1 0 10h-3"/></svg></button>
+          <button id="editRedo" aria-label="Rétablir"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 5l5 5-5 5m5-5H10a5 5 0 0 0 0 10h3"/></svg></button>
+          <button id="editSave" class="accent">Exporter</button>
         </div>
-        <div class="edit-row" id="editTextSettings">
-          <div class="edit-text"><label for="editText">Texte à ajouter</label><input id="editText" maxlength="160" placeholder="Ton texte" /></div>
-          <div><label for="editSize">Taille (pt)</label><input id="editSize" type="number" min="6" max="60" value="12" /></div>
-        </div>
-        <button type="button" class="secondary" id="editDraw" hidden>Dessiner ma signature</button>
-        <div class="edit-row edit-pages">
-          <button type="button" class="secondary" id="editPrev" aria-label="Page précédente">‹</button>
+        <div class="edit-bar edit-nav">
+          <button id="editPrev" aria-label="Page précédente">‹</button>
           <span id="editPageCount"></span>
-          <button type="button" class="secondary" id="editNext" aria-label="Page suivante">›</button>
+          <button id="editNext" aria-label="Page suivante">›</button>
+          <span class="divider"></span>
+          <button id="editMinus" aria-label="Dézoomer">−</button>
+          <button id="editZoom" aria-label="Ajuster à la largeur">100 %</button>
+          <button id="editPlus" aria-label="Zoomer">+</button>
+          <button id="editFit" aria-label="Afficher la page entière"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5M3 15v5h5m8 0h5v-5M9 8h6v8H9z"/></svg></button>
         </div>
-        <div id="editPaper" aria-label="Aperçu de la page, toucher pour placer l’élément">
-          <canvas id="editCanvas"></canvas>
-          <div id="editOverlay" aria-hidden="true"></div>
+        <div id="editStage" tabindex="0" aria-label="Document. Pince pour zoomer, glisse pour déplacer.">
+          <div id="editPaper">
+            <canvas id="editCanvas"></canvas>
+            <div id="editOverlay" aria-hidden="true"></div>
+            <div id="editBox" hidden><span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M6 12V6h6m0 12h6v-6"/></svg></span></div>
+          </div>
         </div>
-        <div class="edit-row">
-          <button type="button" class="secondary" id="editUndo">Annuler le dernier ajout</button>
-          <button type="button" class="success" id="editSave">Télécharger la copie PDF</button>
+        <div class="edit-bar edit-context">
+          <div id="editStatus" role="status"></div>
+          <div id="editResult"></div>
+          <div id="editActions" hidden>
+            <span class="move-hint">Glisse le<br>cadre</span>
+            <button id="editShrink" aria-label="Réduire l’élément">−</button>
+            <span id="editScale"></span>
+            <button id="editGrow" aria-label="Agrandir l’élément">+</button>
+            <button id="editChange" aria-label="Modifier l’élément"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 16 16 4q2-2 4 0t0 4L8 20l-5 1zM14 6l4 4"/></svg></button>
+            <button id="editDelete" aria-label="Supprimer l’élément"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3m-9 0 1 15h10l1-15m-8 4v7m4-7v7"/></svg></button>
+            <button id="editDone" class="accent">OK</button>
+          </div>
         </div>
-        <p class="mini">La signature dessinée est une annotation visuelle, pas une signature certifiée. Les pages et champs existants ne sont pas aplatis.</p>
+        <div class="edit-bar edit-tools" role="group" aria-label="Ajouter à la page">
+          <button id="editDraw"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 17c5-3 13-16 8-14S3 22 9 18c4-3 6-10 5-3s4-2 5 0l3 1M3 21h18"/></svg> Signer</button>
+          <button id="editAddText"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7V4h16v3m-8-3v16m-4 0h8"/></svg> Texte</button>
+          <button id="editDate"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6q0-1 1-1h14q1 0 1 1v13q0 1-1 1H5q-1 0-1-1zM8 3v4m8-4v4M4 10h16m-12 5h2m4 0h2"/></svg> Date</button>
+          <button id="editCheck"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg> Coche</button>
+        </div>
       </div>
-      <p id="editStatus" class="status" role="status">Choisis un PDF pour commencer.</p>
-      <div id="editResult"></div>
-      <dialog id="editSignature">
-        <h3>Trace ta signature au doigt</h3>
-        <canvas id="editPad" width="600" height="200" aria-label="Zone de signature"></canvas>
-        <div class="edit-row">
-          <button type="button" class="secondary" id="editPadClear">Effacer</button>
-          <button type="button" class="secondary" id="editPadCancel">Annuler</button>
-          <button type="button" id="editPadConfirm">Utiliser</button>
+      <dialog id="editSignature" aria-labelledby="padTitle">
+        <div class="edit-bar">
+          <h3 id="padTitle">Ma signature</h3>
+          <button id="editPadUndo" aria-label="Annuler le dernier trait"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5 4 10l5 5M4 10h10a5 5 0 0 1 0 10h-3"/></svg></button>
+          <button id="editPadClear">Effacer</button>
         </div>
+        <div class="pad-area">
+          <canvas id="editPad" aria-label="Zone de signature"></canvas>
+          <span id="editPadHint">Signe ici avec le doigt ou le stylet</span>
+        </div>
+        <p>Signature visuelle, sans certificat numérique.</p>
+        <div class="edit-bar">
+          <button id="editPadCancel">Annuler</button>
+          <button class="accent" id="editPadConfirm">Placer sur la page</button>
+        </div>
+      </dialog>
+      <dialog id="editTextDialog" aria-labelledby="textTitle">
+        <form id="editTextForm">
+          <h3 id="textTitle">Texte du document</h3>
+          <label for="editText">Contenu</label>
+          <input id="editText" maxlength="160" placeholder="Ton texte" autocomplete="off" required />
+          <label for="editSize">Taille en points</label>
+          <input id="editSize" type="number" min="6" max="96" step="any" value="12" required />
+          <div class="edit-bar">
+            <button type="button" id="editTextCancel">Annuler</button>
+            <button class="accent" type="submit">Valider</button>
+          </div>
+        </form>
       </dialog>
     </section>
 
+    <h2 class="dossier-heading">Créer un dossier PDF</h2>
     <section class="card">
       <h2>1. Informations du dossier</h2>
       <label for="dossierTitle">Titre du dossier</label>
       <input id="dossierTitle" type="text" placeholder="Exemple : Dossier assurance voiture" />
       <label for="personName">Nom ou référence</label>
-      <input id="personName" type="text" placeholder="Exemple : Cheikh Mboup" />
+      <input id="personName" type="text" placeholder="Nom ou numéro de dossier" />
       <label for="dossierDescription">Description courte</label>
       <textarea id="dossierDescription" placeholder="Exemple : Factures, justificatifs, photos et documents importants."></textarea>
       <label for="outputName">Nom du PDF final</label>
@@ -97,7 +134,7 @@
       <button onclick="addSelectedImages()">Ajouter les images</button>
       <button class="secondary" onclick="generateImagesOnlyPdf()">Télécharger seulement les images en PDF</button>
       <div id="imageList" class="status">Aucune image ajoutée.</div>
-      <p class="warning">Correction Android : les images sont automatiquement reconverties en JPEG propre avant création du PDF.</p>
+      <p class="mini">Les images sont converties en JPEG avant la création du PDF.</p>
     </section>
 
     <section class="card">

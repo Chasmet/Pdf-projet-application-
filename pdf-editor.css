@@ -1,17 +1,94 @@
+body header{display:flex;align-items:center;text-align:left;gap:12px;padding:14px max(16px,calc((100vw - 788px)/2))}
+body header img{width:46px;height:46px;margin:0;border-radius:12px}
+body header h1{font-size:21px;white-space:nowrap;letter-spacing:-.7px}
+#pdfProSettings{margin-left:auto;font-size:13px;color:#cde2fb}
+#pdfProSettings details{padding:8px 0!important;margin:0!important}
+#pdfProSettings summary{cursor:pointer}
+body header:has(details[open]){flex-wrap:wrap}
+#pdfProSettings:has(details[open]){flex-basis:100%}
+.dossier-heading{margin:28px 0 14px}
+#pdfEditor{background:linear-gradient(125deg,#142c49,#101c30);border-color:#28496a;padding:22px}
+#pdfEditor h2{margin-bottom:8px;font-size:23px;letter-spacing:-.6px}
+#pdfEditor p{font-size:14px;color:#c6d6e8;line-height:1.45;margin:6px 0 15px}
 #pdfEditor [hidden]{display:none!important}
-#pdfEditor .edit-row{display:flex;flex-wrap:wrap;align-items:end;gap:6px}
-#pdfEditor .edit-row button{flex:1 1 auto;width:auto;padding:10px;font-size:14px}
-#pdfEditor .edit-row button[aria-pressed=false]{background:var(--card2);color:var(--text);border:1px solid var(--border)}
-#pdfEditor button:disabled{opacity:.5;cursor:default}
-#pdfEditor .edit-text{flex:1;min-width:120px}
-#editSize{width:80px;padding:12px 6px}
-#editPaper{position:relative;width:100%;margin:auto;background:#fff;cursor:crosshair;overflow:hidden}
-#editCanvas{display:block;width:100%;height:auto}
-#editOverlay{position:absolute;inset:0;pointer-events:none}
-#editOverlay svg{position:absolute;inset:0;width:100%;height:100%;overflow:hidden}
-#pdfEditor .edit-pages{align-items:center;margin:10px 0}
-#pdfEditor .edit-pages button{flex:0 0 42px;margin:0}
-#pdfEditor .edit-pages span{flex:1;text-align:center}
-#editSignature{width:min(92vw,480px);color:var(--text);border:1px solid var(--border);background:var(--card);border-radius:16px}
-#editSignature::backdrop{background:#0009}
-#editPad{display:block;width:100%;height:auto;border-radius:8px;background:white;touch-action:none}
+#pdfEditor svg:not(#editOverlay svg){pointer-events:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#pdfEditor button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;min-width:42px;width:auto;margin:0;padding:0 10px;font-size:15px;border-radius:11px;color:#eef6ff;background:transparent;touch-action:manipulation}
+#pdfEditor button:disabled{opacity:.36;cursor:default}
+#pdfEditor button:enabled:active{background:#344968}
+#pdfEditor .accent,#pdfEditor #editOpen{background:#63d5ff;color:#071727}
+#pdfEditor #editOpen{width:100%;height:50px;font-size:16px}
+#pdfEditor :focus-visible{outline:2px solid #29bcff;outline-offset:-2px}
+#editHomeStatus:not(:empty){margin-top:14px;line-height:1.4}
+html:has(#editWorkspace:not([hidden])),body:has(#editWorkspace:not([hidden])){overflow:hidden;overscroll-behavior:none}
+#editWorkspace{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;background:#101b2c;height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.edit-bar,#editActions{display:flex;align-items:center;justify-content:center;flex:none;gap:4px;padding:4px 8px}
+.edit-header{background:#091322;border-bottom:1px solid #25354e}
+#editSelected{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
+#pdfEditor #editSave{margin-left:4px;min-height:40px;padding:0 14px}
+#pdfEditor .edit-nav button,#pdfEditor .edit-context button{font-size:23px}
+#pdfEditor #editZoom,#editPageCount,#editScale{font-size:14px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+#pdfEditor #editZoom{min-width:58px;padding:0 4px;color:#7dddff}
+#editPageCount{min-width:46px;text-align:center}
+.divider{height:20px;border-left:1px solid #3c516a;margin:0 10px}
+#editStage{position:relative;overflow:hidden;touch-action:none;flex:1;min-height:0;background:#344257;cursor:grab;overscroll-behavior:none}
+#editStage:active{cursor:grabbing}
+#editPaper{position:absolute;top:0;left:0;background:white;box-shadow:0 2px 14px #0005}
+#editCanvas,#editOverlay,#editOverlay svg{position:absolute;inset:0;display:block;width:100%;height:100%;pointer-events:none}
+#editBox{position:absolute;border:1.5px solid #007edb;outline:1px solid #fff9;background:#159cff12;cursor:move}
+#pdfEditor #editBox svg{width:16px;height:16px}
+#editBox span{position:absolute;right:-11px;bottom:-11px;display:grid;place-items:center;width:22px;height:22px;font:bold 16px Arial;color:white;background:#067ac9;border-radius:50%;box-shadow:0 0 0 2px white;cursor:nwse-resize}
+.edit-context{min-height:52px;font-size:13px;line-height:1.35;text-align:center;color:#c3d6e9}
+#editActions{padding:0;gap:5px}
+.move-hint{font-size:12px;line-height:1.15;text-align:left;color:#a6d9fc;margin-right:6px}
+@media(max-width:365px){.move-hint{display:none}}
+@media(max-width:410px){#editActions{gap:1px}}
+#editScale{min-width:46px}
+#pdfEditor #editDone{font-size:15px;padding:0 15px}
+#pdfEditor #editDelete{color:#ff9797}
+#editStatus:empty,#editResult:empty{display:none}
+#editResult a{color:#77deff;display:block;padding:9px}
+.edit-tools{gap:6px;border-top:1px solid #2a3c53;padding:7px 10px}
+#pdfEditor .edit-tools button{flex:1;max-width:145px;flex-direction:column;font-size:13px;gap:5px;height:58px;font-weight:500}
+#pdfEditor #editDraw{background:#153952;color:#85e1ff;font-weight:700}
+#pdfEditor dialog{width:min(96vw,740px);max-width:100%;max-height:96dvh;padding:14px;color:var(--text);border:1px solid #42556f;border-radius:19px;background:#101b2c}
+#pdfEditor dialog::backdrop{background:#020916bb}
+#pdfEditor dialog h3{margin:0 auto 0 0;font-size:18px}
+#pdfEditor dialog .edit-bar{justify-content:space-between;padding:0}
+#pdfEditor dialog .accent{padding:0 16px}
+#pdfEditor #editTextDialog{width:min(94vw,440px)}
+#editTextForm .edit-bar{margin-top:16px}
+.pad-area{position:relative;margin:10px 0;background:white;border-radius:12px;overflow:hidden}
+#editPad{display:block;width:100%;height:clamp(150px,42dvh,370px);touch-action:none;cursor:crosshair;user-select:none}
+#editPadHint{position:absolute;inset:0;display:grid;place-items:center;color:#627187;font-size:14px;pointer-events:none}
+#pdfEditor #editSignature p{font-size:12px;margin:6px 0 10px}
+@media(max-width:380px){
+  .edit-bar,#editActions{gap:1px;padding-inline:3px}
+  #pdfEditor button{min-width:38px;padding-inline:6px}
+  .divider{margin:0 4px}
+  #pdfEditor #editSave{padding-inline:9px}
+}
+@media(max-height:520px) and (orientation:landscape){
+  #editWorkspace{display:grid;grid-template-columns:1fr auto 78px;grid-template-rows:auto 1fr auto}
+  .edit-header{grid-column:1;min-width:0;background:none;border:0}
+  .edit-nav,.edit-header{padding-inline:1px;gap:0}
+  #pdfEditor .edit-nav button,#pdfEditor .edit-header button{min-width:36px;padding:0 6px}
+  .divider{margin:0 3px}
+  .edit-nav{grid-column:2}
+  #editStage,.edit-context{grid-column:1/3}
+  .edit-tools{grid-area:1/3/4/4;flex-direction:column;border:0;padding:5px}
+  #pdfEditor .edit-tools button{width:100%;max-height:76px}
+  .edit-context{min-height:44px;padding:0}
+  #pdfEditor #editSignature{padding:6px 12px}
+  #pdfEditor #editSignature p{display:none}
+  .pad-area{margin:2px 0}
+  #editPad{height:calc(94dvh - 110px)}
+}
+
+@media (max-height:520px) and (orientation:landscape) and (max-width:650px){
+  #editSelected,.move-hint{display:none}
+  #editWorkspace{grid-template-columns:1fr auto 64px}
+  #pdfEditor .edit-nav button,#pdfEditor .edit-header button{min-width:32px;padding:0 4px}
+  .edit-tools{padding:2px}
+  #editPageCount{min-width:36px}
+  .divider{margin:0}
+}

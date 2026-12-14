@@ -21,7 +21,7 @@ here = Path(__file__).resolve().parent.parent
 with tempfile.TemporaryDirectory() as work:
     app = Path(work) / 'repo'
     app.mkdir()
-    for entry in ['pdf-pro-sw.js', 'pdf-pro-update.js', 'pdf-editor.mjs', 'pdf-editor.css', 'icon.svg', 'app.webmanifest', 'index.html']:
+    for entry in ['pdf-pro-sw.js', 'pdf-pro-update.js', 'pdf-editor.mjs', 'pdf-stage.mjs', 'pdf-pad.mjs', 'pdf-editor.css', 'icon.svg', 'app.webmanifest', 'index.html']:
         copyfile(here / entry, app / entry)
     html = (app / 'index.html').read_text()
     server = ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(NoCacheHandler, directory=work))
@@ -36,6 +36,7 @@ with tempfile.TemporaryDirectory() as work:
             context.route('https://cdn.jsdelivr.net/**', lambda route: route.abort())
             page.goto(url)
             page.wait_for_function('!!navigator.serviceWorker.controller')
+            page.wait_for_function("document.querySelector('details').textContent.includes('Version installée')")
             page.locator('#dossierTitle').fill('keep this edit')
             sw = app / 'pdf-pro-sw.js'
             import re

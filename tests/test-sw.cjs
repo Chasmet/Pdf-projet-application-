@@ -31,7 +31,7 @@ async function fire(type, input = {}) {
 }
 (async () => {
   await fire('install');
-  assert.equal(installed.length, 6);
+  assert.equal(installed.length, 8);
   assert(installed.every(req => req.cache === 'reload' && req.url.startsWith(root)));
   assert.equal(skipped, 0);
   await fire('message', {data: {type: 'arbitrary'}});
