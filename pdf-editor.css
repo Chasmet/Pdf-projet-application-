@@ -1,0 +1,17 @@
+#pdfEditor [hidden]{display:none!important}
+#pdfEditor .edit-row{display:flex;flex-wrap:wrap;align-items:end;gap:6px}
+#pdfEditor .edit-row button{flex:1 1 auto;width:auto;padding:10px;font-size:14px}
+#pdfEditor .edit-row button[aria-pressed=false]{background:var(--card2);color:var(--text);border:1px solid var(--border)}
+#pdfEditor button:disabled{opacity:.5;cursor:default}
+#pdfEditor .edit-text{flex:1;min-width:120px}
+#editSize{width:80px;padding:12px 6px}
+#editPaper{position:relative;width:100%;margin:auto;background:#fff;cursor:crosshair;overflow:hidden}
+#editCanvas{display:block;width:100%;height:auto}
+#editOverlay{position:absolute;inset:0;pointer-events:none}
+#editOverlay svg{position:absolute;inset:0;width:100%;height:100%;overflow:hidden}
+#pdfEditor .edit-pages{align-items:center;margin:10px 0}
+#pdfEditor .edit-pages button{flex:0 0 42px;margin:0}
+#pdfEditor .edit-pages span{flex:1;text-align:center}
+#editSignature{width:min(92vw,480px);color:var(--text);border:1px solid var(--border);background:var(--card);border-radius:16px}
+#editSignature::backdrop{background:#0009}
+#editPad{display:block;width:100%;height:auto;border-radius:8px;background:white;touch-action:none}

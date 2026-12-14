@@ -8,7 +8,10 @@
   <link rel="manifest" href="./app.webmanifest" />
   <link rel="icon" href="./icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="./icon.svg" />
-  <script src="https://unpkg.com/pdf-lib/dist/pdf-lib.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js" crossorigin="anonymous" integrity="sha384-weMABwrltA6jWR8DDe9Jp5blk+tZQh7ugpCsF3JwSA53WZM9/14PjS5LAJNHNjAI"></script>
+  <link rel="stylesheet" href="./pdf-editor.css" />
+  <script type="module" src="./pdf-editor.mjs"></script>
+  <script defer src="./pdf-pro-update.js"></script>
   <style>
     :root{--card:#111827;--card2:#1f2937;--text:#f9fafb;--muted:#9ca3af;--primary:#38bdf8;--danger:#ef4444;--success:#22c55e;--border:#334155;--dark:#020617}
     *{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:linear-gradient(180deg,#020617,#0f172a);color:var(--text);min-height:100vh}header{padding:22px 16px;text-align:center;background:var(--dark);border-bottom:1px solid var(--border)}header img{width:82px;height:82px;border-radius:22px;margin-bottom:10px;box-shadow:0 8px 22px rgba(56,189,248,.25)}h1{margin:0;font-size:28px}header p{margin:8px 0 0;color:var(--muted);font-size:14px}main{padding:16px;max-width:820px;margin:auto}.card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:16px;margin-bottom:16px;box-shadow:0 8px 22px rgba(0,0,0,.25)}h2{margin-top:0;font-size:19px}label{display:block;margin-top:14px;margin-bottom:6px;color:var(--muted);font-size:14px}input,textarea{width:100%;border:1px solid var(--border);background:var(--dark);color:var(--text);border-radius:14px;padding:14px;font-size:16px;outline:none}textarea{min-height:100px;resize:vertical}input[type=file]{background:var(--card2);padding:16px}button{width:100%;border:none;border-radius:15px;padding:15px;font-size:16px;font-weight:bold;margin-top:12px;color:#00111a;background:var(--primary);cursor:pointer}button:active{transform:scale(.98)}.secondary{background:#e5e7eb;color:#111827}.danger{background:var(--danger);color:white}.success{background:var(--success);color:#052e16}.item{background:var(--card2);border:1px solid var(--border);border-radius:14px;padding:12px;margin-top:10px}.item-title{font-weight:bold;word-break:break-word;margin-bottom:6px}.item-info{font-size:13px;color:var(--muted);margin-bottom:8px}.item-actions{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}.item-actions button{margin:0;padding:10px;font-size:13px;border-radius:10px}.status{padding:12px;border-radius:12px;background:var(--dark);color:var(--muted);border:1px solid var(--border);font-size:14px;line-height:1.45}.download-link{display:block;text-align:center;background:var(--success);color:#052e16;padding:15px;border-radius:15px;font-size:16px;font-weight:bold;text-decoration:none;margin-top:12px}.warning{color:#fbbf24;font-size:14px;line-height:1.45}.mini{color:var(--muted);font-size:13px;line-height:1.45}footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
@@ -18,10 +21,57 @@
   <header>
     <img src="./icon.svg" alt="Icône PDF Pro" />
     <h1>PDF Pro</h1>
-    <p>Créer, fusionner et convertir des images en PDF</p>
+    <p>Créer, fusionner, modifier et signer des PDF</p>
+    <div id="pdfProSettings"></div>
   </header>
 
   <main>
+    <section class="card" id="pdfEditor">
+      <h2>Modifier ou signer un PDF</h2>
+      <p class="mini">Ajoute du texte, une date, une coche ou une signature manuscrite. L’original reste intact.</p>
+      <label for="editFile">Choisir un fichier PDF</label>
+      <input id="editFile" type="file" accept=".pdf,application/pdf" />
+      <div id="editWorkspace" hidden>
+        <p id="editSelected" class="mini item-title"></p>
+        <div class="edit-row" role="group" aria-label="Outils">
+          <button type="button" data-edit-tool="text" aria-pressed="true">Texte</button>
+          <button type="button" data-edit-tool="date" aria-pressed="false">Date</button>
+          <button type="button" data-edit-tool="check" aria-pressed="false">Coche</button>
+          <button type="button" data-edit-tool="signature" aria-pressed="false">Signature</button>
+        </div>
+        <div class="edit-row" id="editTextSettings">
+          <div class="edit-text"><label for="editText">Texte à ajouter</label><input id="editText" maxlength="160" placeholder="Ton texte" /></div>
+          <div><label for="editSize">Taille (pt)</label><input id="editSize" type="number" min="6" max="60" value="12" /></div>
+        </div>
+        <button type="button" class="secondary" id="editDraw" hidden>Dessiner ma signature</button>
+        <div class="edit-row edit-pages">
+          <button type="button" class="secondary" id="editPrev" aria-label="Page précédente">‹</button>
+          <span id="editPageCount"></span>
+          <button type="button" class="secondary" id="editNext" aria-label="Page suivante">›</button>
+        </div>
+        <div id="editPaper" aria-label="Aperçu de la page, toucher pour placer l’élément">
+          <canvas id="editCanvas"></canvas>
+          <div id="editOverlay" aria-hidden="true"></div>
+        </div>
+        <div class="edit-row">
+          <button type="button" class="secondary" id="editUndo">Annuler le dernier ajout</button>
+          <button type="button" class="success" id="editSave">Télécharger la copie PDF</button>
+        </div>
+        <p class="mini">La signature dessinée est une annotation visuelle, pas une signature certifiée. Les pages et champs existants ne sont pas aplatis.</p>
+      </div>
+      <p id="editStatus" class="status" role="status">Choisis un PDF pour commencer.</p>
+      <div id="editResult"></div>
+      <dialog id="editSignature">
+        <h3>Trace ta signature au doigt</h3>
+        <canvas id="editPad" width="600" height="200" aria-label="Zone de signature"></canvas>
+        <div class="edit-row">
+          <button type="button" class="secondary" id="editPadClear">Effacer</button>
+          <button type="button" class="secondary" id="editPadCancel">Annuler</button>
+          <button type="button" id="editPadConfirm">Utiliser</button>
+        </div>
+      </dialog>
+    </section>
+
     <section class="card">
       <h2>1. Informations du dossier</h2>
       <label for="dossierTitle">Titre du dossier</label>
@@ -63,7 +113,9 @@
   <footer>PDF Pro - application locale</footer>
 
   <script>
-    const { PDFDocument, StandardFonts, rgb } = PDFLib;
+    const { PDFDocument, StandardFonts, rgb } = globalThis.PDFLib || {};
+    window.pdfProDossierHasWork = () => pdfFiles.length > 0 || imageFiles.length > 0 ||
+      ['dossierTitle','personName','dossierDescription','outputName','pdfInput','imageInput'].some(id=>Boolean(document.getElementById(id).value));
     let pdfFiles = [];
     let imageFiles = [];
 
@@ -103,7 +155,8 @@
       files.forEach((file,index)=>{
         const item=document.createElement('div');
         item.className='item';
-        item.innerHTML=`<div class="item-title">${index+1}. ${file.name}</div><div class="item-info">${formatSize(file.size)}</div><div class="item-actions"><button class="secondary">Monter</button><button class="secondary">Descendre</button><button class="danger">Supprimer</button></div>`;
+        item.innerHTML=`<div class="item-title"></div><div class="item-info">${formatSize(file.size)}</div><div class="item-actions"><button class="secondary">Monter</button><button class="secondary">Descendre</button><button class="danger">Supprimer</button></div>`;
+        item.querySelector('.item-title').textContent=(index+1)+'. '+file.name;
         const buttons=item.querySelectorAll('button');
         buttons[0].onclick=()=>moveFn(index,-1);
         buttons[1].onclick=()=>moveFn(index,1);
